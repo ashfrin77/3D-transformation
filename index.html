@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Transform Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="dark">
+
+  <!-- ═══════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════ -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-mark">3D</div>
+      <div>
+        <h1 class="app-title">Transform Lab</h1>
+        <p class="app-sub">Real-time 3D Transformation Visualizer</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <!-- Object selector -->
+      <div class="obj-selector">
+        <button class="obj-btn active" data-shape="cube">
+          <svg viewBox="0 0 16 16"><path d="M8 1L1 4.5v7L8 15l7-3.5v-7L8 1zm0 2l5 2.5-5 2.5L3 5.5 8 3zm-6 4.3l5 2.5v4.9L2 12.3V7.3zm7 7.4V9.8l5-2.5v4.9L9 14.7z"/></svg>
+          Cube
+        </button>
+        <button class="obj-btn" data-shape="sphere">
+          <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="8" cy="8" rx="3" ry="6" fill="none" stroke="currentColor" stroke-width="1"/><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1"/></svg>
+          Sphere
+        </button>
+        <button class="obj-btn" data-shape="pyramid">
+          <svg viewBox="0 0 16 16"><polygon points="8,1 1,13 15,13" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="1" x2="8" y2="13" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2,2"/></svg>
+          Pyramid
+        </button>
+      </div>
+      <!-- Controls -->
+      <div class="header-controls">
+        <button class="icon-btn" id="toggleAnimate" title="Toggle auto-rotate">
+          <svg viewBox="0 0 16 16"><path d="M8 3a5 5 0 1 0 5 5h-1.5A3.5 3.5 0 1 1 8 4.5V3z"/><path d="M8 1v4l2-2-2-2z"/></svg>
+          <span>Auto-Rotate</span>
+        </button>
+        <button class="icon-btn" id="toggleAxes" title="Toggle axes" class="active">
+          <svg viewBox="0 0 16 16"><line x1="2" y1="14" x2="14" y2="14" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="14" x2="2" y2="2" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="14" x2="9" y2="7" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2,2"/></svg>
+          <span>Axes</span>
+        </button>
+        <button class="icon-btn" id="toggleTheme" title="Toggle theme">
+          <svg viewBox="0 0 16 16" id="theme-icon"><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-8a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-1 0v-1A.5.5 0 0 1 8 3zm0 9a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-1 0v-1A.5.5 0 0 1 8 12zm4.95-8.364a.5.5 0 0 1 0 .707l-.707.707a.5.5 0 0 1-.707-.707l.707-.707a.5.5 0 0 1 .707 0zM4.464 11.536a.5.5 0 0 1 0 .707l-.707.707a.5.5 0 0 1-.707-.707l.707-.707a.5.5 0 0 1 .707 0zM13 8a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1 0-1h1A.5.5 0 0 1 13 8zM4 8a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1 0-1h1A.5.5 0 0 1 4 8zm8.364 4.95a.5.5 0 0 1-.707 0l-.707-.707a.5.5 0 0 1 .707-.707l.707.707a.5.5 0 0 1 0 .707zM4.757 4.05a.5.5 0 0 1-.707 0l-.707-.707A.5.5 0 0 1 4.05 2.636l.707.707a.5.5 0 0 1 0 .707z"/></svg>
+          <span>Theme</span>
+        </button>
+        <button class="icon-btn reset-btn" id="resetBtn" title="Reset all transforms">
+          <svg viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 0 1 9.26-4H10a.5.5 0 0 0 0 1h2.5a.5.5 0 0 0 .5-.5V2a.5.5 0 0 0-1 0v1.06A6.5 6.5 0 1 0 14.5 8a.5.5 0 0 0-1 0A5.5 5.5 0 1 1 2.5 8z"/></svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN LAYOUT
+  ═══════════════════════════════════════════ -->
+  <main class="app-main">
+
+    <!-- Canvas Area -->
+    <section class="canvas-area">
+      <div id="three-canvas"></div>
+      <div class="canvas-hint">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+    </section>
+
+    <!-- Control Panel -->
+    <aside class="control-panel">
+
+      <!-- ── TRANSLATION ── -->
+      <div class="transform-group" id="group-translate">
+        <div class="group-header">
+          <span class="group-label">
+            <span class="axis-dot dot-all"></span>
+            Translation
+          </span>
+          <span class="group-shortcut">T</span>
+        </div>
+
+        <div class="slider-row">
+          <span class="axis-tag x">X</span>
+          <input type="range" id="tx" min="-5" max="5" step="0.1" value="0" />
+          <input type="number" id="tx-val" class="num-input" min="-5" max="5" step="0.1" value="0" />
+        </div>
+        <div class="slider-row">
+          <span class="axis-tag y">Y</span>
+          <input type="range" id="ty" min="-5" max="5" step="0.1" value="0" />
+          <input type="number" id="ty-val" class="num-input" min="-5" max="5" step="0.1" value="0" />
+        </div>
+        <div class="slider-row">
+          <span class="axis-tag z">Z</span>
+          <input type="range" id="tz" min="-5" max="5" step="0.1" value="0" />
+          <input type="number" id="tz-val" class="num-input" min="-5" max="5" step="0.1" value="0" />
+        </div>
+      </div>
+
+      <!-- ── ROTATION ── -->
+      <div class="transform-group" id="group-rotate">
+        <div class="group-header">
+          <span class="group-label">
+            <span class="axis-dot dot-all"></span>
+            Rotation
+          </span>
+          <span class="group-shortcut">R</span>
+        </div>
+
+        <div class="slider-row">
+          <span class="axis-tag x">X</span>
+          <input type="range" id="rx" min="-180" max="180" step="1" value="0" />
+          <input type="number" id="rx-val" class="num-input" min="-180" max="180" step="1" value="0" />
+        </div>
+        <div class="slider-row">
+          <span class="axis-tag y">Y</span>
+          <input type="range" id="ry" min="-180" max="180" step="1" value="0" />
+          <input type="number" id="ry-val" class="num-input" min="-180" max="180" step="1" value="0" />
+        </div>
+        <div class="slider-row">
+          <span class="axis-tag z">Z</span>
+          <input type="range" id="rz" min="-180" max="180" step="1" value="0" />
+          <input type="number" id="rz-val" class="num-input" min="-180" max="180" step="1" value="0" />
+        </div>
+      </div>
+
+      <!-- ── SCALE ── -->
+      <div class="transform-group" id="group-scale">
+        <div class="group-header">
+          <span class="group-label">
+            <span class="axis-dot dot-all"></span>
+            Scale
+          </span>
+          <span class="group-shortcut">S</span>
+        </div>
+
+        <div class="slider-row">
+          <span class="axis-tag x">X</span>
+          <input type="range" id="sx" min="0.1" max="3" step="0.05" value="1" />
+          <input type="number" id="sx-val" class="num-input" min="0.1" max="3" step="0.05" value="1" />
+        </div>
+        <div class="slider-row">
+          <span class="axis-tag y">Y</span>
+          <input type="range" id="sy" min="0.1" max="3" step="0.05" value="1" />
+          <input type="number" id="sy-val" class="num-input" min="0.1" max="3" step="0.05" value="1" />
+        </div>
+        <div class="slider-row">
+          <span class="axis-tag z">Z</span>
+          <input type="range" id="sz" min="0.1" max="3" step="0.05" value="1" />
+          <input type="number" id="sz-val" class="num-input" min="0.1" max="3" step="0.05" value="1" />
+        </div>
+      </div>
+
+      <!-- ── TRANSFORM MATRIX ── -->
+      <div class="matrix-panel">
+        <div class="group-header">
+          <span class="group-label">Transform Matrix</span>
+          <span class="matrix-note">4×4 World Matrix</span>
+        </div>
+        <div class="matrix-grid" id="matrix-display">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- ── Three.js from CDN ── -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- OrbitControls from CDN (r128 compatible) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
